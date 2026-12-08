@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "ggenie.gomapocket",
+  "name": "GomaPocket",
+  "version": "1.0.0",
+  "author": "ggenie",
+  "license": "MIT",
+  "description": "Pocket a window and take it out on whichever workspace you are on.",
+  "kinds": [
+    "bar-widget"
+  ],
+  "entryPoints": {
+    "barWidget": "BarWidget.qml"
+  },
+  "barWidget": {
+    "displayName": "GomaPocket",
+    "description": "Holds windows out of the way and brings them to your current workspace or back where they came from.",
+    "category": "Compositor",
+    "allowMultiple": false,
+    "defaultSection": "left"
+  }
+}

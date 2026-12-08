@@ -1,0 +1,68 @@
+<img src="icon-symbolic.svg" width="72" alt="">
+
+# GomaPocket
+
+**Pocket a window, take it out wherever you are.** A bar widget for
+[Omarchy](https://omarchy.org) that gets windows out of the way without losing
+them, on tiled and floating workspaces alike.
+
+![The GomaPocket list, with three windows in it](preview.png)
+
+## Install
+
+```bash
+omarchy plugin add https://github.com/robinneefs/gomapocket --enable
+```
+
+Then click the pocket in the bar and press **Set up shortcuts**.
+
+## Use
+
+| Do | With |
+| --- | --- |
+| Pocket the active window | `Super + M` |
+| Bring back the last one, to where you are | `Super + Alt + M` |
+| See what's in the pocket | Click the bar icon |
+| Take one out, here | Click it, `Enter`, or `1`–`9` |
+| Send one back to the workspace it came from | Right-click, `Shift`+click or `Shift`+`Enter` |
+| Close the list | `Esc` |
+
+The icon is an empty pocket, or a pocket with a window sticking out and a count.
+The newest window is listed first.
+
+## Shortcuts
+
+**Set up shortcuts** adds a marked block to `~/.config/hypr/bindings.lua`. It
+replaces Omarchy's `Super + M` (minimize to the dock) and whatever you have on
+`Super + Alt + M`. The same from a terminal:
+
+```bash
+~/.config/omarchy/plugins/ggenie.gomapocket/keys.sh on    # or: off
+```
+
+To use other keys, add these to `bindings.lua` yourself instead:
+
+```lua
+local pocket = os.getenv("HOME") .. "/.config/omarchy/plugins/ggenie.gomapocket/"
+o.rebind("SUPER + M", "Pocket window", pocket .. "minimize.sh")
+o.rebind("SUPER + ALT + M", "Take from pocket", pocket .. "take.sh")
+```
+
+## How it works
+
+A pocketed window moves to Hyprland's hidden `special:minimized` workspace,
+tagged with the workspace it left, the same way Omarchy's dock does it. Nothing
+runs in the background, and nothing uses the network.
+
+## Remove
+
+```bash
+~/.config/omarchy/plugins/ggenie.gomapocket/keys.sh off
+omarchy plugin remove ggenie.gomapocket
+```
+
+Take your windows out first: without the widget, they stay hidden.
+
+## Known limits
+
+Tried on one desktop with three monitors. English only for now.
