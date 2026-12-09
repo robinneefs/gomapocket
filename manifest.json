@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "ggenie.gomapocket",
   "name": "GomaPocket",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "author": "ggenie",
   "license": "MIT",
   "description": "Pocket a window and take it out on whichever workspace you are on.",

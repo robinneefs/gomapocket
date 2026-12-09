@@ -54,11 +54,28 @@ function parkedWindows(toplevels) {
       appClass: clampText(ipc.class || appId || "", 60),
       appId: clampText(appId, 60),
       origin: originWorkspace(ipc.tags),
+      pid: typeof ipc.pid === "number" ? ipc.pid : 0,
       recency: typeof ipc.focusHistoryID === "number" ? ipc.focusHistoryID : Number.MAX_SAFE_INTEGER
     })
   }
   // The most recently used window was pocketed last.
   return result.sort(function(a, b) { return a.recency - b.recency })
+}
+
+// The output of audible.sh ("1234 2267 2248") as a lookup by process id.
+function audiblePids(text) {
+  var result = {}
+  var words = String(text || "").trim().split(/\s+/)
+  for (var i = 0; i < words.length; i++) {
+    if (/^[0-9]+$/.test(words[i])) result[words[i]] = true
+  }
+  return result
+}
+
+// A window plays sound when its process is among them. Windows of one process
+// (a browser's) can't be told apart, so they all show it.
+function isAudible(window, pids) {
+  return !!(window && window.pid > 0 && pids && pids[String(window.pid)] === true)
 }
 
 if (typeof module !== "undefined") {
@@ -67,6 +84,8 @@ if (typeof module !== "undefined") {
     isAddress: isAddress,
     normalizeAddress: normalizeAddress,
     originWorkspace: originWorkspace,
+    audiblePids: audiblePids,
+    isAudible: isAudible,
     parkedWindows: parkedWindows
   }
 }

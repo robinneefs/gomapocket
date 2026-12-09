@@ -1,0 +1,77 @@
+import QtQuick
+import Quickshell
+import qs.Commons
+import qs.Commons as Commons
+import qs.Ui
+
+// The pocket's list with made-up windows, for the listing picture.
+ShellRoot {
+  id: root
+  readonly property color fg: Commons.Color.foreground
+  readonly property var windows: [
+    { name: "Meeting notes — Obsidian", where: "From workspace 4", icon: "@ICONS@/obsidian.svg", audible: false },
+    { name: "Focus mix — Spotify", where: "From workspace 3", icon: "@ICONS@/spotify.svg", audible: true },
+    { name: "Family chat — Signal", where: "From workspace 2", icon: "@ICONS@/signal.svg", audible: false },
+    { name: "Gameplay capture — OBS Studio", where: "From workspace 6", icon: "@ICONS@/obs.svg", audible: true }
+  ]
+  property bool done: false
+
+  FloatingWindow {
+    implicitWidth: 460
+    implicitHeight: 560
+    color: Commons.Color.background
+
+    Rectangle {
+      id: pane
+      width: 452
+      height: head.implicitHeight + list.implicitHeight + 64
+      x: 4; y: 4
+      radius: 12
+      color: Commons.Color.background
+      border.width: 2
+      border.color: Commons.Color.accent
+
+      Column {
+        id: head
+        x: 16; y: 16
+        width: parent.width - 32
+        spacing: Style.space(8)
+        Text { text: "GomaPocket"; color: root.fg; font.family: Style.font.family; font.pixelSize: Style.font.body; font.bold: true }
+        Text { text: "Click or 1–9 to bring here · Right-click to send back"; color: Qt.darker(root.fg, 1.55); font.family: Style.font.family; font.pixelSize: Style.font.caption }
+      }
+      Column {
+        id: list
+        anchors.top: head.bottom
+        anchors.topMargin: Style.space(12)
+        x: 16
+        width: parent.width - 32
+        spacing: Style.space(4)
+        Repeater {
+          model: root.windows
+          WindowRow {
+            required property var modelData
+            required property int index
+            width: list.width
+            name: modelData.name
+            where: modelData.where
+            playing: "Playing sound"
+            icon: Qt.resolvedUrl(modelData.icon)
+            number: index + 1
+            audible: modelData.audible
+            hasCursor: index === 0
+            foreground: root.fg
+            dim: Qt.darker(root.fg, 1.55)
+          }
+        }
+      }
+    }
+  }
+
+  Timer {
+    interval: 1500; running: true; repeat: true
+    onTriggered: {
+      if (!root.done) { root.done = true; interval = 700; return }
+      pane.grabToImage(result => { result.saveToFile("@OUT@/pocket.png"); console.warn("DONE"); Qt.quit() }, Qt.size(pane.width * 3, pane.height * 3))
+    }
+  }
+}

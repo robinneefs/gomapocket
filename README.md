@@ -33,6 +33,12 @@ Then click the pocket in the bar and press **Set up shortcuts**.
 The icon is an empty pocket, or a pocket with a window sticking out and a count.
 The newest window is listed first.
 
+**Sound:** a window whose app is playing sound shows a small level meter on its
+icon and says so, and the bar icon shows still bars beside the count. Sound
+belongs to an app, not a window, so every pocketed window of the same app (a
+browser's, say) shows it. It needs `pactl` (PipeWire's PulseAudio support, which
+Omarchy has), and it looks only while the pocket holds something.
+
 ## Shortcuts
 
 **Set up shortcuts** adds a marked block to `~/.config/hypr/bindings.lua`. It
@@ -52,6 +58,11 @@ o.rebind("SUPER + ALT + M", "Take from pocket", pocket .. "take.sh")
 ```
 
 ## How it works
+
+To tell which windows are playing sound, it asks PipeWire which apps have a stream
+that is running and not muted, and matches them to windows by process. A
+browser plays from a helper process, so that process's parents count too.
+
 
 A pocketed window moves to Hyprland's hidden `special:minimized` workspace,
 tagged with the workspace it left, the same way Omarchy's dock does it. Nothing

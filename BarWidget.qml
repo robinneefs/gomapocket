@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Shapes
 import Quickshell
 import Quickshell.Hyprland
+import Quickshell.Io
 import qs.Commons
 import qs.Commons as Commons
 import qs.Ui
@@ -21,6 +22,36 @@ BarWidget {
   readonly property string statusText: count === 0
     ? strings.t("bar.empty")
     : strings.tn("bar.count", count).arg(Commons.I18n.formatNumber(count))
+      + (anyAudible ? " · " + strings.t("bar.playing") : "")
+
+  // Which processes are playing sound. Looked up when something changes, and
+  // only while the pocket is not empty; an empty pocket watches for nothing.
+  property var audible: ({})
+  readonly property bool anyAudible: root.windows.some(function(window) { return Model.isAudible(window, root.audible) })
+  readonly property string audibleScript: String(Qt.resolvedUrl("audible.sh")).replace(/^file:\/\//, "")
+
+  function listen() { if (count > 0 && !reader.running) reader.running = true }
+
+  Process {
+    id: reader
+    command: ["bash", root.audibleScript]
+    stdout: StdioCollector {
+      waitForEnd: true
+      onStreamFinished: root.audible = Model.audiblePids(text)
+    }
+  }
+  // PipeWire says when a stream starts, stops or pauses.
+  Process {
+    id: events
+    running: root.count > 0
+    command: ["pactl", "subscribe"]
+    stdout: SplitParser {
+      onRead: function(line) { if (line.indexOf("sink-input") >= 0) settle.restart() }
+    }
+  }
+  Timer { id: settle; interval: 300; onTriggered: root.listen() }
+  onCountChanged: { if (count > 0) listen(); else audible = ({}) }
+  Component.onCompleted: listen()
 
   readonly property bool opened: panelLoader.item ? panelLoader.item.opened === true : false
   readonly property bool popoutSwitchClosing: panelLoader.item ? panelLoader.item.popoutSwitchClosing === true : false
@@ -103,6 +134,7 @@ BarWidget {
           appId: window.appId,
           label: panel && typeof panel.displayName === "function" ? panel.displayName(window) : window.appClass,
           origin: window.origin,
+          playing: Model.isAudible(window, root.audible),
           icon: panel && typeof panel.iconFor === "function" ? panel.iconFor(window) : ""
         }
       })
@@ -161,6 +193,15 @@ BarWidget {
             }
           }
         }
+      }
+
+      // Still bars: sound is playing from something in the pocket.
+      Equalizer {
+        visible: root.anyAudible
+        anchors.verticalCenter: parent.verticalCenter
+        size: Math.round(Style.bar.iconSize * 0.8)
+        color: button.foreground
+        running: false
       }
 
       Text {

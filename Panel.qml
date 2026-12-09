@@ -31,6 +31,11 @@ Panel {
 
   property int cursorIndex: 0
 
+  // Windows whose process is playing sound, from the widget that watches for it.
+  function isAudible(window) {
+    return !!hostWidget && Model.isAudible(window, hostWidget.audible)
+  }
+
   // Installing a plugin adds no shortcuts, so offer them until they are set up.
   property bool keysMissing: false
   readonly property string keysScript: String(Qt.resolvedUrl("keys.sh")).replace(/^file:\/\//, "")
@@ -50,6 +55,7 @@ Panel {
 
   function open() {
     root.checkKeys()
+    if (hostWidget && typeof hostWidget.listen === "function") hostWidget.listen()
     Hyprland.refreshToplevels()
     cursorIndex = 0
     root.controller.show()
@@ -277,89 +283,23 @@ Panel {
             Repeater {
               model: root.windows
 
-              delegate: CursorSurface {
+              delegate: WindowRow {
                 required property var modelData
                 required property int index
 
                 width: rows.width
-                implicitHeight: Math.max(root.iconSize, titleText.implicitHeight + subText.implicitHeight + Style.spacing.xs)
-                  + Style.spacing.md
+                name: root.displayName(modelData)
+                where: modelData.origin !== "" ? strings.t("panel.from").arg(modelData.origin) : modelData.appClass
+                playing: strings.t("panel.playing")
+                icon: root.iconFor(modelData)
+                number: index < 9 ? index + 1 : 0
+                audible: root.isAudible(modelData)
                 hasCursor: root.cursorIndex === index
                 foreground: root.foreground
-
-                Image {
-                  id: appIcon
-                  anchors.left: parent.left
-                  anchors.leftMargin: Style.spacing.md
-                  anchors.verticalCenter: parent.verticalCenter
-                  width: root.iconSize
-                  height: root.iconSize
-                  sourceSize: Qt.size(root.iconSize * 2, root.iconSize * 2)
-                  source: root.iconFor(modelData)
-                  fillMode: Image.PreserveAspectFit
-                  asynchronous: true
-                  smooth: true
-                  mipmap: true
-                }
-
-                Text {
-                  id: titleText
-                  anchors.left: parent.left
-                  anchors.leftMargin: Style.spacing.md + root.iconSize + Style.spacing.md
-                  anchors.right: parent.right
-                  anchors.rightMargin: Style.spacing.md * 2 + numberText.implicitWidth
-                  anchors.top: parent.top
-                  anchors.topMargin: Style.spacing.sm
-                  textFormat: Text.PlainText
-                  text: root.displayName(modelData)
-                  color: root.foreground
-                  font.family: root.fontFamily
-                  font.pixelSize: Style.font.body
-                  elide: Text.ElideRight
-                }
-
-                Text {
-                  id: subText
-                  anchors.left: parent.left
-                  anchors.leftMargin: Style.spacing.md + root.iconSize + Style.spacing.md
-                  anchors.right: parent.right
-                  anchors.rightMargin: Style.spacing.md * 2 + numberText.implicitWidth
-                  anchors.bottom: parent.bottom
-                  anchors.bottomMargin: Style.spacing.sm
-                  textFormat: Text.PlainText
-                  text: modelData.origin !== ""
-                    ? strings.t("panel.from").arg(modelData.origin)
-                    : modelData.appClass
-                  color: root.dim
-                  font.family: root.fontFamily
-                  font.pixelSize: Style.font.caption
-                  elide: Text.ElideRight
-                }
-
-                Text {
-                  id: numberText
-                  visible: index < 9
-                  anchors.right: parent.right
-                  anchors.rightMargin: Style.spacing.md
-                  anchors.verticalCenter: parent.verticalCenter
-                  textFormat: Text.PlainText
-                  text: String(index + 1)
-                  color: root.dim
-                  font.family: root.fontFamily
-                  font.pixelSize: Style.font.body
-                }
-
-                MouseArea {
-                  anchors.fill: parent
-                  hoverEnabled: true
-                  cursorShape: Qt.PointingHandCursor
-                  acceptedButtons: Qt.LeftButton | Qt.RightButton
-                  onEntered: root.cursorIndex = index
-                  onClicked: function(mouse) {
-                    root.activateIndex(index,
-                      mouse.button === Qt.RightButton || (mouse.modifiers & Qt.ShiftModifier) !== 0)
-                  }
-                }
+                dim: root.dim
+                fontFamily: root.fontFamily
+                onPointed: root.cursorIndex = index
+                onChosen: function(toOrigin) { root.activateIndex(index, toOrigin) }
               }
             }
           }
