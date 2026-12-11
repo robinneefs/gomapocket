@@ -11,6 +11,7 @@ CursorSurface {
   property string name
   property string where           // "From workspace 4", or what the window is
   property string playing         // "Playing sound"
+  property string closeText: "Close"
   property url icon
   property int number: 0          // 1 to 9; 0 for no key
   property bool audible: false
@@ -20,6 +21,7 @@ CursorSurface {
 
   signal pointed()
   signal chosen(bool toOrigin)
+  signal closeRequested()
 
   readonly property int tile: iconSize + Style.space(10)
 
@@ -107,6 +109,8 @@ CursorSurface {
     anchors.right: parent.right
     anchors.rightMargin: Style.spacing.md
     anchors.verticalCenter: parent.verticalCenter
+    // Below the close button, which has the corner.
+    anchors.verticalCenterOffset: Style.space(8)
     width: visible ? Style.space(22) : 0
     height: Style.space(22)
     radius: Math.min(Style.cornerRadius, Style.space(6))
@@ -131,6 +135,47 @@ CursorSurface {
     onEntered: row.pointed()
     onClicked: function(mouse) {
       row.chosen(mouse.button === Qt.RightButton || (mouse.modifiers & Qt.ShiftModifier) !== 0)
+    }
+  }
+
+  // Closes the window where it is, without taking it out of the pocket first.
+  // Over the row's own click, so pressing it only closes.
+  Rectangle {
+    id: closeButton
+    objectName: "close"
+    anchors.top: parent.top
+    anchors.topMargin: Style.space(4)
+    anchors.right: parent.right
+    anchors.rightMargin: Style.space(4)
+    width: Style.space(16)
+    height: Style.space(16)
+    radius: width / 2
+    color: closeArea.containsMouse ? Qt.alpha(row.foreground, 0.2) : "transparent"
+    Accessible.role: Accessible.Button
+    Accessible.name: row.closeText
+    Behavior on color { ColorAnimation { duration: Style.duration(60) } }
+
+    // A cross, drawn.
+    Repeater {
+      model: [45, -45]
+      Rectangle {
+        required property int modelData
+        anchors.centerIn: parent
+        width: Style.space(9)
+        height: Math.max(1, Style.space(1.5))
+        rotation: modelData
+        radius: height / 2
+        color: row.foreground
+        opacity: closeArea.containsMouse ? 1 : (row.hasCursor ? 0.7 : 0.4)
+      }
+    }
+    MouseArea {
+      id: closeArea
+      anchors.fill: parent
+      anchors.margins: -Style.space(3)
+      hoverEnabled: true
+      cursorShape: Qt.PointingHandCursor
+      onClicked: row.closeRequested()
     }
   }
 }

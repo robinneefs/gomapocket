@@ -80,6 +80,17 @@ BarWidget {
     if (panelLoader.item) panelLoader.item.close()
   }
 
+  // Asks a pocketed window to close; close.sh leaves anything outside the
+  // pocket alone, so a stale address can't close the wrong window.
+  function closeWindow(address) {
+    var windowAddress = Model.normalizeAddress(address)
+    if (!Model.isAddress(windowAddress)) return
+    var dir = String(Qt.resolvedUrl("close.sh"))
+      .replace(/^file:\/\//, "")
+      .replace(/\/close\.sh$/, "")
+    Quickshell.execDetached(["bash", dir + "/close.sh", windowAddress])
+  }
+
   function visibleWorkspaceId() {
     var host = root.QsWindow.window
     var monitor = host ? Hyprland.monitorFor(host.screen) : null

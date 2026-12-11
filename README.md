@@ -29,6 +29,7 @@ Then click the pocket in the bar and press **Set up shortcuts**.
 | See what a window looks like | Rest the pointer on it, or arrow to it |
 | Take one out, here | Click it, `Enter`, or `1`–`9` |
 | Send one back to the workspace it came from | Right-click, `Shift`+click or `Shift`+`Enter` |
+| Close a pocketed window, without taking it out | The ✕ on its row |
 | Close the list | `Esc` |
 
 The icon is an empty pocket, or a pocket with a window sticking out and a count.

@@ -309,6 +309,8 @@ Panel {
                 fontFamily: root.fontFamily
                 onPointed: { root.cursorIndex = index; if (root.previewIndex < 0) previewDelay.restart() }
                 onChosen: function(toOrigin) { root.activateIndex(index, toOrigin) }
+                closeText: strings.t("panel.close")
+                onCloseRequested: if (hostWidget && typeof hostWidget.closeWindow === "function") hostWidget.closeWindow(modelData.address)
               }
             }
           }
