@@ -31,6 +31,12 @@ Panel {
 
   property int cursorIndex: 0
 
+  // A picture of the window under the cursor, after a moment's rest on it.
+  property int previewIndex: -1
+  readonly property var previewWindow: previewIndex >= 0 && previewIndex < windows.length ? windows[previewIndex] : null
+  onCursorIndexChanged: if (previewIndex >= 0) previewIndex = cursorIndex
+  Timer { id: previewDelay; interval: 350; onTriggered: root.previewIndex = root.cursorIndex }
+
   // Windows whose process is playing sound, from the widget that watches for it.
   function isAudible(window) {
     return !!hostWidget && Model.isAudible(window, hostWidget.audible)
@@ -58,6 +64,8 @@ Panel {
     if (hostWidget && typeof hostWidget.listen === "function") hostWidget.listen()
     Hyprland.refreshToplevels()
     cursorIndex = 0
+    previewIndex = -1
+    previewDelay.stop()
     root.controller.show()
   }
 
@@ -70,6 +78,7 @@ Panel {
   function moveCursor(delta) {
     if (windows.length === 0) return
     cursorIndex = (cursorIndex + delta + windows.length) % windows.length
+    if (previewIndex < 0) previewDelay.restart()
   }
 
   function activateIndex(index, toOrigin) {
@@ -210,7 +219,7 @@ Panel {
     centerOnBar: false
     focusTarget: panel.loadedContent
     contentWidth: panel.fittedContentWidth(Style.space(380))
-    contentHeight: panel.fittedContentHeight(panel.loadedContentHeight, Style.space(460))
+    contentHeight: panel.fittedContentHeight(panel.loadedContentHeight, Style.space(600))
 
     content: PanelKeyCatcher {
       id: keyCatcher
@@ -266,7 +275,7 @@ Panel {
           id: listFlick
           visible: root.windows.length > 0
           width: parent.width
-          height: Math.min(rows.implicitHeight, Style.space(320))
+          height: Math.min(rows.implicitHeight, Style.space(root.previewWindow ? 230 : 320))
           contentWidth: width
           contentHeight: rows.implicitHeight
           clip: true
@@ -298,11 +307,19 @@ Panel {
                 foreground: root.foreground
                 dim: root.dim
                 fontFamily: root.fontFamily
-                onPointed: root.cursorIndex = index
+                onPointed: { root.cursorIndex = index; if (root.previewIndex < 0) previewDelay.restart() }
                 onChosen: function(toOrigin) { root.activateIndex(index, toOrigin) }
               }
             }
           }
+        }
+
+        Preview {
+          objectName: "preview"
+          visible: root.previewWindow !== null
+          width: parent.width
+          source: root.previewWindow ? root.previewWindow.toplevel : null
+          foreground: root.foreground
         }
 
         Button {

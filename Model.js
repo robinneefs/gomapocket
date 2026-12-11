@@ -55,6 +55,8 @@ function parkedWindows(toplevels) {
       appId: clampText(appId, 60),
       origin: originWorkspace(ipc.tags),
       pid: typeof ipc.pid === "number" ? ipc.pid : 0,
+      // The handle a picture of the window is copied from.
+      toplevel: item.wayland || null,
       recency: typeof ipc.focusHistoryID === "number" ? ipc.focusHistoryID : Number.MAX_SAFE_INTEGER
     })
   }

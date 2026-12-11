@@ -9,7 +9,7 @@ out=${1:-$here/pocket.png}; theme=${2:-catppuccin}
 work=$(mktemp -d); trap 'rm -rf "$work"' EXIT
 mkdir -p "$work/config" "$work/raw" "$work/home/.local/state/omarchy/current"
 for item in /usr/share/omarchy/shell/*; do [[ $(basename "$item") == shell.qml ]] || ln -s "$item" "$work/config/$(basename "$item")"; done
-ln -s "$root/WindowRow.qml" "$root/Equalizer.qml" "$work/config/"
+ln -s "$root/WindowRow.qml" "$root/Equalizer.qml" "$root/Preview.qml" "$work/config/"
 ln -sfn "/usr/share/omarchy/themes/$theme" "$work/home/.local/state/omarchy/current/theme"
 sed -e "s|@OUT@|$work/raw|" -e "s|@ICONS@|$here/icons|" "$here/shell.qml.in" > "$work/config/shell.qml"
 command="export HOME=${work@Q}/home OMARCHY_PATH=/usr/share/omarchy QT_QPA_PLATFORMTHEME= QT_STYLE_OVERRIDE=; exec timeout 40 quickshell -p ${work@Q}/config --no-color >${work@Q}/log 2>&1"

@@ -26,12 +26,17 @@ Then click the pocket in the bar and press **Set up shortcuts**.
 | Pocket the active window | `Super + M` |
 | Bring back the last one, to where you are | `Super + Alt + M` |
 | See what's in the pocket | Click the bar icon |
+| See what a window looks like | Rest the pointer on it, or arrow to it |
 | Take one out, here | Click it, `Enter`, or `1`–`9` |
 | Send one back to the workspace it came from | Right-click, `Shift`+click or `Shift`+`Enter` |
 | Close the list | `Esc` |
 
 The icon is an empty pocket, or a pocket with a window sticking out and a count.
 The newest window is listed first.
+
+**Preview:** the window under the cursor is drawn below the list, copied from the
+compositor once a second while the list is open, so a window you can't see still
+shows what it is doing. Nothing is copied when the list is closed.
 
 **Sound:** a window whose app is playing sound shows a small level meter on its
 icon and says so, and the bar icon shows still bars beside the count. Sound

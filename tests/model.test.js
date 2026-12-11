@@ -40,3 +40,10 @@ test("a pocketed window carries its process id", () => {
   const list = model.parkedWindows([toplevel("0xa", 1, { pid: 2267 })])
   assert.strictEqual(list[0].pid, 2267)
 })
+
+test("keeps the window's handle, for its preview", () => {
+  const handle = { title: "t" }
+  assert.strictEqual(model.parkedWindows([toplevel("0xa", 1, {}), { ...toplevel("0xb", 2), wayland: handle }])
+    .find(w => w.address === "0xb").toplevel, handle)
+  assert.strictEqual(model.parkedWindows([toplevel("0xa", 1)])[0].toplevel, null)
+})

@@ -18,13 +18,13 @@ ShellRoot {
 
   FloatingWindow {
     implicitWidth: 460
-    implicitHeight: 560
+    implicitHeight: 700
     color: Commons.Color.background
 
     Rectangle {
       id: pane
       width: 452
-      height: head.implicitHeight + list.implicitHeight + 64
+      height: head.implicitHeight + list.implicitHeight + preview.height + 64
       x: 4; y: 4
       radius: 12
       color: Commons.Color.background
@@ -61,6 +61,29 @@ ShellRoot {
             hasCursor: index === 0
             foreground: root.fg
             dim: Qt.darker(root.fg, 1.55)
+          }
+        }
+      }
+      // What the hovered window looks like; drawn here, never a real window.
+      Preview {
+        id: preview
+        anchors.top: list.bottom
+        anchors.topMargin: Style.space(12)
+        x: 16
+        width: parent.width - 32
+        foreground: root.fg
+        Rectangle {
+          anchors.fill: parent
+          radius: 4
+          color: "#1b1730"
+          Rectangle { x: 0; y: 0; width: parent.width; height: 20; color: "#2a2347"; radius: 4 }
+          Column {
+            x: 14; y: 34; spacing: 9
+            Rectangle { width: 150; height: 9; radius: 2; color: "#a78bfa" }
+            Repeater { model: [260, 300, 220, 280, 150]; Rectangle { required property int modelData; width: modelData; height: 6; radius: 2; color: "#6a5f8f" } }
+            Item { width: 1; height: 4 }
+            Rectangle { width: 120; height: 9; radius: 2; color: "#a78bfa" }
+            Repeater { model: [290, 240]; Rectangle { required property int modelData; width: modelData; height: 6; radius: 2; color: "#6a5f8f" } }
           }
         }
       }
