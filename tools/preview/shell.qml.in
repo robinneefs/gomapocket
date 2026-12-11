@@ -37,7 +37,7 @@ ShellRoot {
         width: parent.width - 32
         spacing: Style.space(8)
         Text { text: "GomaPocket"; color: root.fg; font.family: Style.font.family; font.pixelSize: Style.font.body; font.bold: true }
-        Text { text: "Click or 1–9 to bring here · Right-click to send back"; color: Qt.darker(root.fg, 1.55); font.family: Style.font.family; font.pixelSize: Style.font.caption }
+        Text { text: "Click to bring here · Right-click to send back"; color: Qt.darker(root.fg, 1.55); font.family: Style.font.family; font.pixelSize: Style.font.caption }
       }
       Column {
         id: list

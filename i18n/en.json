@@ -8,7 +8,7 @@
   "panel.title": "GomaPocket",
   "panel.empty": "Your pocket is empty. Press Super+M to pocket the active window, then Super+Alt+M to take it out on any workspace.",
   "panel.from": "From workspace %1",
-  "panel.hint": "Click or 1–9 to bring here · Right-click to send back · ✕ to close",
+  "panel.hint": "Click to bring here · Right-click to send back",
   "bar.playing": "Sound is playing",
   "panel.playing": "Playing sound",
   "panel.close": "Close window"
